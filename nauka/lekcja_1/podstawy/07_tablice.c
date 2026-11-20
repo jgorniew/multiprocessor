@@ -13,7 +13,7 @@ int main(void)
     *(p+1) = 99;
 
     printf("Drugi po zmianie: %d\n", liczby[1]);
-    printf("Rozmiar tablicy: %zu \n Bajtów", sizeof(liczby));
+    printf("Rozmiar tablicy: %zu Bajtow\n", sizeof(liczby));
 
     return 0;
 }
