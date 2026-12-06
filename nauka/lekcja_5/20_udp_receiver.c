@@ -4,6 +4,7 @@
 #include <netinet/in.h> //sockaddr_in, INADDR_LOOPBACK
 #include <arpa/inet.h> // htons(), htonl()
 #include <string.h> // memset()
+#include <stdint.h>
 
 int main(void)
 {
@@ -44,6 +45,19 @@ int main(void)
     }
 
     printf("Odebrano %zd bajtow\n", n);
+
+    if (n < 2)
+    {
+        fprintf(stderr, "Blad: datagram jest za krotki\n");
+        close(fd);
+        return 1;
+    }
+
+    if (n >= 2)
+    {
+        uint16_t id = ((uint16_t)buffer[0] << 8) | buffer[1];
+        printf("ID 0x%04X\n", (unsigned int)id);
+    }
 
     for (ssize_t i = 0; i < n; i ++)
     {
