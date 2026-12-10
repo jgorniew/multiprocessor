@@ -16,6 +16,7 @@
 #define LIP_FLAG_ACK_REQ (1u << 0) // 0x01
 #define LIP_FLAG_RETX (1u << 1) // 0x02
 #define LIP_FLAG_TRACE (1u << 2) //0x04
+#define LIP_ALLOWED_FLAGS (LIP_FLAG_ACK_REQ | LIP_FLAG_RETX | LIP_FLAG_TRACE)
 
 typedef struct {
     uint16_t magic; // 16b

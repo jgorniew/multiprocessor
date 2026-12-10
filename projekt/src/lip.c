@@ -98,7 +98,69 @@ int lip_decode(const uint8_t *buffer, size_t buffer_len, lip_header_t *header, c
         return -1;
     }
 
-    *payload = &buffer[LIP_HEADER_SIZE];
+    if (header->magic != LIP_MAGIC)
+    {
+        return -1;
+    }
 
+    if ((header->version != LIP_VERSION))
+    {
+        return -1;
+    }
+
+    switch (buffer[3])
+    {
+        case LIP_TYPE_RESERVED:
+        return -1;
+
+        case LIP_TYPE_REGISTER:
+        case LIP_TYPE_CONFIG:
+        case LIP_TYPE_DATA:
+        case LIP_TYPE_ACK:
+        case LIP_TYPE_DIAG:
+        case LIP_TYPE_ERROR:
+        break;
+
+        default:
+        return -1;
+    }
+
+    if ((header->flags & (uint8_t)(~LIP_ALLOWED_FLAGS)) != 0)
+    {
+        return -1;
+    }
+
+    if ((header->flags & LIP_FLAG_RETX) && (header->flags & LIP_FLAG_ACK_REQ) == 0)
+    {
+        return -1;
+    }
+
+    if ((header->type == LIP_TYPE_ACK) && ((header->flags != 0x00) || (header->payload_len != 0)))
+    {
+        return -1;
+    }
+
+    if (((header->type == LIP_TYPE_REGISTER) || (header->type == LIP_TYPE_ERROR)) && (header->payload_len != 1))
+    {
+        return -1;
+    }
+
+    if ((header->type == LIP_TYPE_DIAG) && (header->payload_len < 1))
+    {
+        return -1;
+    }
+
+    if (((header->type == LIP_TYPE_DATA) || (header->type == LIP_TYPE_REGISTER) || (header->type == LIP_TYPE_CONFIG)) && ((header->flags & LIP_FLAG_ACK_REQ) == 0))
+    {
+        return -1;
+    }
+
+    if (((header->type == LIP_TYPE_ERROR) || (header->type == LIP_TYPE_DIAG)) && ((header->flags & LIP_FLAG_ACK_REQ) != 0))
+    {
+        return -1;
+    }
+
+    *payload = &buffer[LIP_HEADER_SIZE];
+    
     return 0;
 }
